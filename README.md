@@ -86,3 +86,14 @@ Se implementó la pantalla `TaskFormScreen` accesible desde la ruta `/new` media
 - **Validación con `Form` y `GlobalKey<FormState>`:** Exige un título no vacío de al menos 3 caracteres y muestra mensajes descriptivos en español ante entradas inválidas.
 - **Controladores y estado local:** Gestiona `TextEditingController` para título y descripción (liberados en `dispose()`), un `DropdownButtonFormField` para prioridad (`Alta`, `Media`, `Baja`) y un selector de fecha opcional mediante `showDatePicker`.
 - **Retorno de borrador (`TaskDraft`):** Al guardar un formulario válido, `context.pop(draft)` devuelve los datos a `TaskListScreen` para confirmarlos en un `SnackBar` sin simular persistencia remota. El botón **Cancelar** regresa sin emitir mensaje.
+
+---
+
+## Operaciones CRUD y Persistencia Simulada (Sesión 10)
+
+Se completó el flujo completo de creación, lectura, actualización y eliminación de tareas conectado a JSONPlaceholder:
+
+- **Crear (`POST /todos`):** Desde `TaskFormScreen`, al guardar un borrador válido se envía una petición `POST` y se añade la nueva tarea al final de la lista mostrando un `SnackBar` de confirmación.
+- **Actualizar (`PATCH /todos/:id`):** Desde `TaskDetailScreen`, el botón **Editar título** abre un diálogo modal; si el nuevo título tiene al menos 3 caracteres, envía `PATCH` y actualiza la vista tras confirmar la respuesta HTTP.
+- **Eliminar (`DELETE /todos/:id`):** El botón **Eliminar tarea** solicita confirmación mediante un `AlertDialog`; solo si el usuario confirma se ejecuta `DELETE` y regresa al listado.
+- **Nota sobre persistencia simulada:** JSONPlaceholder responde con códigos HTTP exitosos (`201` y `200`) simulando la escritura, pero no almacena cambios reales en su base de datos. Al recargar la lista desde el servidor o reiniciar la aplicación, los registros vuelven a su estado remoto original.

@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import '../domain/task.dart';
 
 class TaskApiService {
-  static const int userId = 2;
+  static const int userId = 2; // Conserva tu userId elegido
 
   TaskApiService()
     : _dio = Dio(
@@ -33,5 +33,32 @@ class TaskApiService {
       final json = Map<String, dynamic>.from(row as Map);
       return Task.fromJson(json);
     }).toList();
+  }
+
+  Future<Task> createTask(String title) async {
+    final response = await _dio.post<Map<String, dynamic>>(
+      '/todos',
+      data: {'title': title, 'completed': false, 'userId': userId},
+    );
+
+    debugPrint('POST /todos → HTTP ${response.statusCode}');
+    final json = response.data;
+    if (json == null) throw const FormatException('Respuesta vacía.');
+    return Task.fromJson(json);
+  }
+
+  Future<void> updateTask(Task task) async {
+    final response = await _dio.patch(
+      '/todos/${task.id}',
+      data: {'title': task.title, 'completed': task.isCompleted},
+    );
+
+    debugPrint('PATCH /todos/${task.id} → HTTP ${response.statusCode}');
+  }
+
+  Future<void> deleteTask(int id) async {
+    final response = await _dio.delete('/todos/$id');
+
+    debugPrint('DELETE /todos/$id → HTTP ${response.statusCode}');
   }
 }
