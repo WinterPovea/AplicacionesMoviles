@@ -97,3 +97,15 @@ Se completó el flujo completo de creación, lectura, actualización y eliminaci
 - **Actualizar (`PATCH /todos/:id`):** Desde `TaskDetailScreen`, el botón **Editar título** abre un diálogo modal; si el nuevo título tiene al menos 3 caracteres, envía `PATCH` y actualiza la vista tras confirmar la respuesta HTTP.
 - **Eliminar (`DELETE /todos/:id`):** El botón **Eliminar tarea** solicita confirmación mediante un `AlertDialog`; solo si el usuario confirma se ejecuta `DELETE` y regresa al listado.
 - **Nota sobre persistencia simulada:** JSONPlaceholder responde con códigos HTTP exitosos (`201` y `200`) simulando la escritura, pero no almacena cambios reales en su base de datos. Al recargar la lista desde el servidor o reiniciar la aplicación, los registros vuelven a su estado remoto original.
+
+---
+
+## Manejo de Excepciones y Control de Envíos (Sesión 11)
+
+Se implementó la clase `TaskFailure` en `lib/core/task_failure.dart` para traducir errores técnicos de red y formato en mensajes comprensibles para el usuario:
+
+- **Diferenciación de errores en `RemoteTaskRepository`:**
+  - *Sin conexión a internet:* Captura `DioException` sin respuesta HTTP y muestra `"Revisa tu conexión a internet."`.
+  - *Error HTTP del servidor:* Captura respuestas con código de error (probado con `/ruta-inexistente` → HTTP 404) y muestra `"La API respondió con HTTP 404."`.
+  - *Tiempo de espera agotado / formato inválido:* Informa `"El servidor tardó demasiado."` o `"La API devolvió datos inesperados."`.
+- **Bloqueo de envíos duplicados (`isSaving`):** `TasksViewModel` expone `isSaving` para deshabilitar los botones de guardado y eliminación mientras una petición HTTP está en curso, evitando duplicados al pulsar repetidamente.

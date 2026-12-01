@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/task_failure.dart';
 import '../domain/task.dart';
 import 'tasks_view_model.dart';
 
@@ -35,6 +36,11 @@ class TaskDetailScreen extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(const SnackBar(content: Text('Tarea actualizada')));
+      }
+    } on TaskFailure catch (failure) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(failure.message)));
       }
     } catch (_) {
       if (context.mounted) {
@@ -72,6 +78,11 @@ class TaskDetailScreen extends StatelessWidget {
             .showSnackBar(const SnackBar(content: Text('Tarea eliminada')));
         context.pop();
       }
+    } on TaskFailure catch (failure) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(failure.message)));
+      }
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -83,7 +94,8 @@ class TaskDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final task = context.watch<TasksViewModel>().findTask(taskId);
+    final viewModel = context.watch<TasksViewModel>();
+    final task = viewModel.findTask(taskId);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Detalle de tarea'), centerTitle: true),
@@ -162,9 +174,13 @@ class TaskDetailScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 28),
                 FilledButton.icon(
-                  onPressed: () {
-                    context.read<TasksViewModel>().toggleCompleted(task.id);
-                  },
+                  onPressed: viewModel.isSaving
+                      ? null
+                      : () {
+                          context.read<TasksViewModel>().toggleCompleted(
+                            task.id,
+                          );
+                        },
                   icon: Icon(task.isCompleted ? Icons.undo : Icons.check),
                   label: Text(
                     task.isCompleted
@@ -174,16 +190,22 @@ class TaskDetailScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
-                  onPressed: () => _editTitle(context, task),
+                  onPressed: viewModel.isSaving
+                      ? null
+                      : () => _editTitle(context, task),
                   icon: const Icon(Icons.edit),
-                  label: const Text('Editar título'),
+                  label: Text(
+                    viewModel.isSaving ? 'Guardando...' : 'Editar título',
+                  ),
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Colors.red.shade700,
                   ),
-                  onPressed: () => _confirmDelete(context, task),
+                  onPressed: viewModel.isSaving
+                      ? null
+                      : () => _confirmDelete(context, task),
                   icon: const Icon(Icons.delete_outline),
                   label: const Text('Eliminar tarea'),
                 ),
