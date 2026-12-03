@@ -109,3 +109,13 @@ Se implementó la clase `TaskFailure` en `lib/core/task_failure.dart` para tradu
   - *Error HTTP del servidor:* Captura respuestas con código de error (probado con `/ruta-inexistente` → HTTP 404) y muestra `"La API respondió con HTTP 404."`.
   - *Tiempo de espera agotado / formato inválido:* Informa `"El servidor tardó demasiado."` o `"La API devolvió datos inesperados."`.
 - **Bloqueo de envíos duplicados (`isSaving`):** `TasksViewModel` expone `isSaving` para deshabilitar los botones de guardado y eliminación mientras una petición HTTP está en curso, evitando duplicados al pulsar repetidamente.
+
+---
+
+## Pruebas Automatizadas (Sesión 12)
+
+Se implementó una suite de pruebas unitarias y de widgets en la carpeta `test/` sin dependencia de conexión a internet mediante `FakeTaskRepository`:
+
+- **`test/task_model_test.dart`:** Verifica la conversión `Task.fromJson` desde el esquema remoto (`completed`) y el rellenado de valores por defecto (`description` y `priority`).
+- **`test/tasks_view_model_test.dart`:** Valida los estados `isEmpty` y `errorMessage` en `TasksViewModel` ante respuestas vacías o excepciones `TaskFailure`.
+- **`test/task_widgets_test.dart`:** Comprueba la validación de título obligatorio en `TaskFormScreen` y la renderización de los estados vacío y error en `TaskListScreen`.
