@@ -3,11 +3,32 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/task_failure.dart';
+import '../../../core/user_preferences.dart';
 import 'task_form_screen.dart';
 import 'tasks_view_model.dart';
 
-class TaskListScreen extends StatelessWidget {
+class TaskListScreen extends StatefulWidget {
   const TaskListScreen({super.key});
+
+  @override
+  State<TaskListScreen> createState() => _TaskListScreenState();
+}
+
+class _TaskListScreenState extends State<TaskListScreen> {
+  final _preferences = UserPreferences();
+  String _userName = 'Estudiante';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserName();
+  }
+
+  Future<void> _loadUserName() async {
+    final name = await _preferences.readName();
+    if (!mounted) return;
+    setState(() => _userName = name);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -15,8 +36,16 @@ class TaskListScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mis tareas'),
-        centerTitle: true,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Mis tareas'),
+            Text(
+              'Hola, $_userName',
+              style: Theme.of(context).textTheme.labelMedium,
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: 'Actualizar tareas',
@@ -24,6 +53,14 @@ class TaskListScreen extends StatelessWidget {
                 ? null
                 : () => context.read<TasksViewModel>().loadTasks(),
             icon: const Icon(Icons.refresh),
+          ),
+          IconButton(
+            tooltip: 'Configuración',
+            onPressed: () async {
+              await context.push('/settings');
+              await _loadUserName();
+            },
+            icon: const Icon(Icons.settings),
           ),
         ],
       ),
@@ -178,7 +215,7 @@ class TaskListScreen extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              subtitle: Text('${task.priority} ·${task.description}'),
+              subtitle: Text('${task.priority} · ${task.description}'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/task/${task.id}'),
             ),

@@ -119,3 +119,12 @@ Se implementó una suite de pruebas unitarias y de widgets en la carpeta `test/`
 - **`test/task_model_test.dart`:** Verifica la conversión `Task.fromJson` desde el esquema remoto (`completed`) y el rellenado de valores por defecto (`description` y `priority`).
 - **`test/tasks_view_model_test.dart`:** Valida los estados `isEmpty` y `errorMessage` en `TasksViewModel` ante respuestas vacías o excepciones `TaskFailure`.
 - **`test/task_widgets_test.dart`:** Comprueba la validación de título obligatorio en `TaskFormScreen` y la renderización de los estados vacío y error en `TaskListScreen`.
+
+---
+
+## Preferencias Locales de Usuario (Sesión 13)
+
+Se incorporó persistencia ligera en el dispositivo mediante `shared_preferences` (`SharedPreferencesAsync`) a través de `UserPreferences` y `SettingsScreen` (`/settings`):
+
+- **Lectura y escritura asíncrona:** Al abrir `SettingsScreen` o `TaskListScreen`, se consulta la clave `user_name` (con valor por defecto `'Estudiante'`) para mostrar el saludo en el encabezado y prellenar el formulario de configuración.
+- **Alcance de seguridad:** Este almacenamiento corresponde únicamente a una preferencia local de personalización de interfaz y **no constituye una sesión autenticada** ni almacena credenciales, contraseñas o tokens de acceso.
