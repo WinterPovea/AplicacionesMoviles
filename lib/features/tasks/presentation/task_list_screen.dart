@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../core/task_failure.dart';
 import '../../../core/user_preferences.dart';
 import 'task_form_screen.dart';
+import 'task_search_controls.dart';
 import 'tasks_view_model.dart';
 
 class TaskListScreen extends StatefulWidget {
@@ -189,39 +190,71 @@ class _TaskListScreenState extends State<TaskListScreen> {
       );
     }
 
-    return RefreshIndicator(
-      onRefresh: () => context.read<TasksViewModel>().loadTasks(),
-      child: ListView.builder(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
-        itemCount: viewModel.tasks.length,
-        itemBuilder: (context, index) {
-          final task = viewModel.tasks[index];
-          return Card(
-            margin: const EdgeInsets.only(bottom: 12),
-            child: ListTile(
-              leading: Icon(
-                task.isCompleted
-                    ? Icons.check_circle
-                    : Icons.radio_button_unchecked,
-                color: task.isCompleted ? Colors.green : Colors.grey,
-              ),
-              title: Text(
-                task.title,
-                style: TextStyle(
-                  decoration: task.isCompleted
-                      ? TextDecoration.lineThrough
-                      : null,
-                  fontWeight: FontWeight.w600,
+    return Column(
+      children: [
+        const TaskSearchControls(),
+        if (viewModel.visibleTasks.isEmpty)
+          const Expanded(
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.search_off, size: 48, color: Colors.grey),
+                    SizedBox(height: 12),
+                    Text(
+                      'No hay resultados para estos filtros.',
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
               ),
-              subtitle: Text('${task.priority} · ${task.description}'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/task/${task.id}'),
             ),
-          );
-        },
-      ),
+          )
+        else
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () => context.read<TasksViewModel>().loadTasks(),
+              child: ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 88),
+                itemCount: viewModel.visibleTasks.length,
+                itemBuilder: (context, index) {
+                  final task = viewModel.visibleTasks[index];
+                  return Card(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    child: ListTile(
+                      leading: Icon(
+                        task.isCompleted
+                            ? Icons.check_circle
+                            : Icons.radio_button_unchecked,
+                        color: task.isCompleted ? Colors.green : Colors.grey,
+                        semanticLabel: task.isCompleted
+                            ? 'Completada'
+                            : 'Pendiente',
+                      ),
+                      title: Text(
+                        task.title,
+                        style: TextStyle(
+                          decoration: task.isCompleted
+                              ? TextDecoration.lineThrough
+                              : null,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      subtitle: Text(
+                        '${task.isCompleted ? 'Completada' : 'Pendiente'} · Prioridad: ${task.priority}',
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push('/task/${task.id}'),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

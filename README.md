@@ -128,3 +128,13 @@ Se incorporó persistencia ligera en el dispositivo mediante `shared_preferences
 
 - **Lectura y escritura asíncrona:** Al abrir `SettingsScreen` o `TaskListScreen`, se consulta la clave `user_name` (con valor por defecto `'Estudiante'`) para mostrar el saludo en el encabezado y prellenar el formulario de configuración.
 - **Alcance de seguridad:** Este almacenamiento corresponde únicamente a una preferencia local de personalización de interfaz y **no constituye una sesión autenticada** ni almacena credenciales, contraseñas o tokens de acceso.
+
+---
+
+## Búsqueda, Filtrado y Accesibilidad (Sesión 14)
+
+Se incorporó filtrado local en memoria sobre `TasksViewModel` (`visibleTasks`) mediante `TaskSearchControls`:
+
+- **Búsqueda insensible a mayúsculas:** Filtra por coincidencia parcial en `title` manteniendo el foco del `TextEditingController` durante las reconstrucciones.
+- **Filtro combinado y limpieza:** Permite activar el interruptor **Solo pendientes** simultáneamente con la búsqueda textual y restablecer ambos criterios con **Limpiar filtros**, diferenciando el mensaje `"No hay resultados para estos filtros."` del estado vacío de la API.
+- **Accesibilidad:** Todos los botones de icono cuentan con `tooltip`, los estados se comunican mediante texto e icono (sin depender solo del color) y la disposición admite escalado de fuente grande en Android.
