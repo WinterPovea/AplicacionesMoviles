@@ -138,3 +138,23 @@ Se incorporó filtrado local en memoria sobre `TasksViewModel` (`visibleTasks`) 
 - **Búsqueda insensible a mayúsculas:** Filtra por coincidencia parcial en `title` manteniendo el foco del `TextEditingController` durante las reconstrucciones.
 - **Filtro combinado y limpieza:** Permite activar el interruptor **Solo pendientes** simultáneamente con la búsqueda textual y restablecer ambos criterios con **Limpiar filtros**, diferenciando el mensaje `"No hay resultados para estos filtros."` del estado vacío de la API.
 - **Accesibilidad:** Todos los botones de icono cuentan con `tooltip`, los estados se comunican mediante texto e icono (sin depender solo del color) y la disposición admite escalado de fuente grande en Android.
+
+---
+
+## TaskFlow
+
+Aplicación móvil desarrollada en Flutter para gestionar actividades académicas y entregas semanales. Está dirigida a estudiantes universitarios que necesitan consultar tareas pendientes, filtrarlas por estado o título, registrar nuevas actividades y personalizar su perfil local en el dispositivo.
+
+## Requisitos
+
+- **Flutter SDK:** 3.x o superior (con Dart SDK incluido).
+- **Android SDK:** API 24 (Android 7.0) o superior para compilación y ejecución.
+- **Entorno de ejecución:** Teléfono Android físico con depuración USB/inalámbrica o emulador Android configurado.
+- **Conexión a internet:** Requerida para consultar y simular operaciones contra la API REST.
+
+## Instalación
+
+1. Clonar el repositorio y entrar a la carpeta del proyecto:
+   ```bash
+   git clone [https://github.com/WinterPovea/AplicacionesMoviles.git](https://github.com/WinterPovea/AplicacionesMoviles.git)
+   cd taskflow
